@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HR Dashboard — Employees DB</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+          <rect x="2" y="3" width="20" height="14" rx="2"/>
+          <path d="M8 21h8M12 17v4"/>
+        </svg>
+      </div>
+      <h1>HR Dashboard</h1>
+      <p>Database Employees</p>
+    </div>
+
+    <nav class="nav-section">
+      <div class="nav-label">Menu</div>
+      <button class="nav-item active" onclick="navigate('dashboard', this)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </button>
+      <button class="nav-item" onclick="navigate('employees', this)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Karyawan
+      </button>
+      <button class="nav-item" onclick="navigate('departments', this)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Departemen
+      </button>
+      <button class="nav-item" onclick="navigate('salaries', this)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        Gaji
+      </button>
+      <button class="nav-item" onclick="navigate('titles', this)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+        Jabatan
+      </button>
+
+      <div class="nav-label" style="margin-top:.5rem">Laporan & Analitik</div>
+      <!-- NEW: Managers page -->
+      <button class="nav-item" onclick="navigate('managers', this)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+          <path d="M2 17l10 5 10-5"/>
+          <path d="M2 12l10 5 10-5"/>
+        </svg>
+        Manager & Pencarian
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="db-status">
+        <div class="db-dot"></div>
+        MySQL · employees
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div id="page-dashboard"   class="page active"></div>
+    <div id="page-employees"   class="page"></div>
+    <div id="page-departments" class="page"></div>
+    <div id="page-salaries"    class="page"></div>
+    <div id="page-titles"      class="page"></div>
+    <div id="page-managers"    class="page"></div>
+  </main>
+
+  <!-- MODAL DETAIL KARYAWAN -->
+  <div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+    <div class="modal">
+      <div class="modal-header">
+        <div id="modal-header-content"></div>
+        <button class="modal-close" onclick="document.getElementById('modal-overlay').classList.remove('open')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- SCRIPTS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/pages/dashboard.js"></script>
+  <script src="js/pages/employees.js"></script>
+  <script src="js/pages/departments.js"></script>
+  <script src="js/pages/salaries.js"></script>
+  <script src="js/pages/managers.js"></script>
+
+  <script>
+    const pageLoaded = {};
+
+    function navigate(page, btn) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      document.getElementById('page-' + page).classList.add('active');
+      btn.classList.add('active');
+
+      if (!pageLoaded[page]) {
+        pageLoaded[page] = true;
+        if (page === 'dashboard')   loadDashboard();
+        if (page === 'employees')   initEmployeesPage();
+        if (page === 'departments') loadDepartments();
+        if (page === 'salaries')    loadSalaries();
+        if (page === 'titles')      loadTitles();
+        if (page === 'managers')    initManagersPage();
+      }
+    }
+
+    function closeModal(e) {
+      if (e.target === document.getElementById('modal-overlay')) {
+        document.getElementById('modal-overlay').classList.remove('open');
+      }
+    }
+
+    // Load halaman pertama
+    loadDashboard();
+    pageLoaded['dashboard'] = true;
+  </script>
+</body>
+</html>
